@@ -1,0 +1,740 @@
+
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@600;700;800&display=swap');
+
+:root {
+  --red: #8f0710;
+  --red-dark: #61050b;
+  --green: #087a3c;
+  --green-bright: #0c9a4d;
+  --gold: #f5c95c;
+  --cream: #fff8e9;
+  --ink: #332323;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  color: var(--cream);
+  font-family: 'DM Sans', sans-serif;
+  background:
+    radial-gradient(circle at 15% 18%, rgba(255,210,110,.16), transparent 18rem),
+    radial-gradient(circle at 88% 30%, rgba(16,130,66,.25), transparent 20rem),
+    linear-gradient(135deg, #58050a 0%, #980b14 52%, #65060d 100%);
+  overflow-x: hidden;
+}
+
+body::before {
+  content: "✦       ❄             ✧        ❄        ✦             ❄";
+  position: fixed;
+  inset: 12% 0 auto;
+  color: rgba(255,255,255,.28);
+  font-size: 22px;
+  letter-spacing: 1.4rem;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+.snow {
+  position: absolute;
+  top: 15%;
+  left: 0;
+  width: 100%;
+  text-align: center;
+  color: rgba(255,255,255,.35);
+  font-size: 24px;
+  pointer-events: none;
+}
+
+.topbar {
+  max-width: 1180px;
+  margin: auto;
+  padding: 22px 28px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.brand {
+  color: white;
+  text-decoration: none;
+  font-weight: 700;
+  font-size: 1.2rem;
+  letter-spacing: .02em;
+}
+
+.brand span {
+  font-size: 1.5rem;
+  vertical-align: middle;
+  margin-right: 8px;
+}
+
+.christmas-pill {
+  border: 1px solid rgba(245,201,92,.65);
+  color: #ffe7a1;
+  background: rgba(5,91,45,.65);
+  padding: 9px 16px;
+  border-radius: 999px;
+  font-size: .85rem;
+}
+
+.hero {
+  width: min(960px, calc(100% - 32px));
+  margin: 30px auto 64px;
+  display: grid;
+  grid-template-columns: 1fr minmax(320px, 440px);
+  gap: 42px;
+  align-items: center;
+}
+
+.hero-copy {
+  text-align: center;
+  padding: 20px 0;
+}
+
+.eyebrow {
+  color: #f7d77d;
+  font-size: .72rem;
+  font-weight: 700;
+  letter-spacing: .16em;
+}
+
+h1 {
+  font-family: 'Playfair Display', serif;
+  font-size: clamp(3.5rem, 7vw, 6.2rem);
+  line-height: .98;
+  margin: 20px 0 8px;
+  color: #fff9ef;
+  text-shadow: 0 5px 0 rgba(65,0,0,.2);
+}
+
+h1 span { color: var(--gold); }
+
+.tagline {
+  color: #ffdc79;
+  font-family: 'Playfair Display', serif;
+  font-size: 1.45rem;
+  margin: 10px 0 24px;
+}
+
+.intro {
+  color: #fff4e5;
+  line-height: 1.75;
+  font-size: 1rem;
+}
+
+.slogan {
+  display: inline-block;
+  background: #fff0d8;
+  color: #8e1118;
+  border-radius: 999px;
+  padding: 12px 20px;
+  margin-top: 16px;
+  font-family: 'Playfair Display', serif;
+  font-style: italic;
+  font-size: .9rem;
+}
+
+.panel {
+  color: var(--ink);
+  background: rgba(255,250,239,.98);
+  border: 1px solid rgba(255,220,150,.7);
+  border-radius: 24px;
+  padding: 26px;
+  box-shadow: 0 24px 65px rgba(35,0,0,.32);
+}
+
+.panel-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.panel h2 {
+  font-family: 'Playfair Display', serif;
+  margin: 0 0 5px;
+  font-size: 1.45rem;
+  color: #791019;
+}
+
+.panel-heading p { margin: 0; }
+.tree-icon { font-size: 2.5rem; }
+.muted { color: #806f66; }
+.small { font-size: .78rem; }
+.tiny { font-size: .72rem; line-height: 1.5; }
+
+.notice {
+  margin: 18px 0;
+  padding: 11px 13px;
+  border-radius: 10px;
+  background: #fff1d6;
+  color: #76511b;
+  font-size: .82rem;
+  line-height: 1.45;
+}
+
+.notice.success { background: #e5f6e9; color: #176337; }
+.notice.error { background: #fde7e5; color: #9b1c1c; }
+
+label {
+  display: block;
+  margin: 13px 0 7px;
+  font-size: .82rem;
+  font-weight: 700;
+  color: #59453c;
+}
+
+input {
+  width: 100%;
+  min-width: 0;
+  border: 1px solid #e0d1c4;
+  background: white;
+  border-radius: 10px;
+  padding: 12px 13px;
+  font: inherit;
+  color: #332323;
+  outline: none;
+}
+
+input:focus {
+  border-color: #13834a;
+  box-shadow: 0 0 0 3px rgba(19,131,74,.12);
+}
+
+.input-row { display: flex; gap: 8px; }
+
+.btn {
+  border: 0;
+  border-radius: 10px;
+  padding: 12px 17px;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+  transition: transform .15s, filter .15s;
+  white-space: nowrap;
+}
+
+.btn:hover { transform: translateY(-1px); filter: brightness(1.05); }
+.btn:disabled { opacity: .55; cursor: not-allowed; transform: none; }
+
+.btn-green {
+  background: linear-gradient(135deg, #08773a, #0c9d4d);
+  color: white;
+  box-shadow: 0 5px 12px rgba(8,119,58,.2);
+}
+
+.btn-outline {
+  border: 1px solid #a27c3c;
+  background: transparent;
+  color: #79521b;
+}
+
+.btn-quiet { background: #eee5d9; color: #5c493e; }
+
+.list-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  margin-top: 24px;
+  border-bottom: 1px solid #eadfd3;
+  padding-bottom: 10px;
+}
+
+.list-header h3 { font-size: .96rem; margin: 0; color: #4b342b; }
+
+.count {
+  display: inline-grid;
+  place-items: center;
+  min-width: 23px;
+  height: 23px;
+  margin-left: 4px;
+  border-radius: 50%;
+  background: #f4e5c8;
+  color: #78511c;
+  font-size: .75rem;
+}
+
+.participant-list {
+  list-style: none;
+  padding: 0;
+  margin: 8px 0 0;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 7px;
+  max-height: 170px;
+  overflow: auto;
+}
+
+.participant-list li {
+  padding: 9px 10px;
+  border-radius: 9px;
+  background: white;
+  border: 1px solid #eee4d9;
+  font-size: .84rem;
+  overflow-wrap: anywhere;
+}
+
+.participant-list .empty-state {
+  grid-column: 1 / -1;
+  color: #8c7b70;
+  text-align: center;
+  background: transparent;
+  border: 0;
+}
+
+.result-card {
+  margin-top: 20px;
+  padding: 20px;
+  text-align: center;
+  border-radius: 16px;
+  background: linear-gradient(145deg, #e8f7eb, #fff7e5);
+  border: 1px solid #b9dfc0;
+}
+
+.result-gift { font-size: 2.4rem; }
+.result-kicker { color: #52785a; font-weight: 700; letter-spacing: .12em; font-size: .68rem; }
+
+.result-card h2 {
+  font-size: 2rem;
+  color: #08773a;
+  margin: 8px 0;
+  overflow-wrap: anywhere;
+}
+
+.result-card p:last-child {
+  color: #5b6c5d;
+  font-size: .83rem;
+  margin-bottom: 0;
+}
+
+.hidden { display: none !important; }
+
+.admin-details {
+  margin-top: 22px;
+  border-top: 1px solid #eadfd3;
+  padding-top: 15px;
+}
+
+.admin-details summary { cursor: pointer; font-weight: 700; color: #78511c; font-size: .88rem; }
+.admin-content { padding-top: 8px; }
+.admin-content input { margin-bottom: 4px; }
+.admin-content form .btn { margin-top: 10px; }
+
+.admin-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.admin-signed-in { color: #176337; font-size: .82rem; font-weight: 700; }
+.room-note { text-align: center; color: #8d7a6b; font-size: .72rem; margin: 18px 0 0; }
+
+footer {
+  text-align: center;
+  color: rgba(255,239,218,.7);
+  font-size: .76rem;
+  padding: 0 16px 24px;
+}
+
+@media (max-width: 760px) {
+  .hero {
+    grid-template-columns: 1fr;
+    gap: 20px;
+    margin-top: 12px;
+    max-width: 480px;
+  }
+  .hero-copy { padding: 15px 5px 0; }
+  h1 { font-size: clamp(3.4rem, 16vw, 5rem); }
+  .tagline { font-size: 1.25rem; margin-bottom: 15px; }
+  .intro { font-size: .9rem; }
+  .desktop-only { display: none; }
+  .panel { padding: 21px; }
+}
+
+@media (max-width: 390px) {
+  .topbar { padding: 16px; }
+  .christmas-pill { font-size: .72rem; padding: 8px 10px; }
+  .input-row { flex-direction: column; }
+  .input-row .btn { width: 100%; }
+  .participant-list { grid-template-columns: 1fr; }
+}
+
+/* MAIN WEBSITE REVEAL */
+
+.main-website {
+  opacity: 0;
+  visibility: hidden;
+}
+
+.main-website.website-revealed {
+  animation: websiteReveal 1.8s ease forwards;
+}
+
+@keyframes websiteReveal {
+  from { opacity: 0; visibility: visible; transform: scale(1.04); }
+  to { opacity: 1; visibility: visible; transform: scale(1); }
+}
+
+/* INTRO CONTAINER */
+
+.christmas-intro {
+  position: fixed;
+  inset: 0;
+  z-index: 99999;
+  overflow: hidden;
+  background: #07152d;
+  color: white;
+  font-family: 'Playfair Display', serif;
+}
+
+.intro-scene {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  opacity: 0;
+  visibility: hidden;
+}
+
+/* SLIDE 1: LOCAL VIDEO */
+
+.santa-scene {
+  display: block;
+  opacity: 1;
+  visibility: visible;
+  background: #07152d;
+  animation: none !important;
+}
+
+.santa-scene video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border: 0;
+}
+
+/* SLIDE 2: CHRISTMAS HOUSE */
+
+.house-scene {
+  display: none;
+  opacity: 0;
+  visibility: hidden;
+  background: linear-gradient(#07152d 0%, #19395c 65%, #e3edf6 100%);
+  animation: none;
+}
+
+@keyframes houseScene {
+  0% { opacity: 0; visibility: visible; transform: scale(.85); }
+  12% { opacity: 1; visibility: visible; transform: scale(1); }
+  80% { opacity: 1; visibility: visible; transform: scale(1); }
+  100% { opacity: 0; visibility: hidden; transform: scale(1.1); }
+}
+
+.house-stars {
+  position: absolute;
+  top: 12%;
+  width: 100%;
+  text-align: center;
+  color: #fff1c7;
+  font-size: 24px;
+  letter-spacing: 12px;
+}
+
+.house-landscape {
+  position: absolute;
+  bottom: 0;
+  width: 100%;
+  height: 65%;
+  background: linear-gradient(transparent 65%, #eaf3fc 65%);
+}
+
+.christmas-house {
+  position: absolute;
+  width: min(430px, 75vw);
+  height: 300px;
+  bottom: 12%;
+  left: 50%;
+  transform: translateX(-50%);
+  filter: drop-shadow(0 15px 20px rgba(0,0,0,.3));
+}
+
+.house-roof {
+  position: absolute;
+  top: 0;
+  left: -5%;
+  width: 110%;
+  height: 115px;
+  background: #5c2530;
+  clip-path: polygon(50% 0, 100% 100%, 0 100%);
+  border-top: 7px solid white;
+}
+
+.house-body {
+  position: absolute;
+  bottom: 0;
+  width: 100%;
+  height: 215px;
+  background: linear-gradient(90deg, #8d4638, #bd7154, #854035);
+  border: 5px solid #f4e8d4;
+}
+
+.house-window {
+  position: absolute;
+  top: 38px;
+  width: 75px;
+  height: 85px;
+  background: #ffcf62;
+  border: 7px solid #f8e5c8;
+  box-shadow: 0 0 35px 12px rgba(255,192,75,.45);
+  animation: windowGlow 2s infinite alternate;
+}
+
+.window-left { left: 35px; }
+.window-right { right: 35px; }
+
+.house-window::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  height: 100%;
+  border-left: 5px solid #f8e5c8;
+}
+
+.house-window span {
+  position: absolute;
+  top: 20px;
+  left: 20px;
+  z-index: 1;
+}
+
+.house-door {
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  width: 85px;
+  height: 145px;
+  transform: translateX(-50%);
+  background: #4d1d20;
+  border: 6px solid #e9c99a;
+}
+
+.door-wreath { position: absolute; top: 25px; left: 20px; font-size: 30px; }
+.door-knob, .doorway-knob {
+  position: absolute;
+  right: 8px;
+  top: 75px;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #f8d16c;
+}
+
+.house-decoration {
+  position: absolute;
+  bottom: 150px;
+  width: 100%;
+  text-align: center;
+  font-size: 25px;
+}
+
+.intro-tree {
+  position: absolute;
+  bottom: 12%;
+  font-size: clamp(55px, 9vw, 100px);
+  filter: drop-shadow(0 0 12px rgba(255,220,120,.3));
+}
+
+.tree-left { left: 8%; }
+.tree-right { right: 8%; }
+.house-snow-ground { position: absolute; bottom: 0; width: 100%; height: 12%; background: #edf5ff; }
+
+.house-caption, .doorway-caption {
+  position: absolute;
+  bottom: 7%;
+  width: 100%;
+  text-align: center;
+  font-size: clamp(20px, 4vw, 34px);
+  color: #fff3d1;
+  text-shadow: 0 3px 12px #000;
+}
+
+/* FALLING SNOW ON HOUSE */
+
+.house-scene::before,
+.house-scene::after {
+  content: "";
+  position: absolute;
+  inset: -100% 0 0;
+  pointer-events: none;
+  z-index: 20;
+  background-image:
+    radial-gradient(3px 3px at 20px 30px, white 99%, transparent),
+    radial-gradient(2px 2px at 80px 120px, white 99%, transparent),
+    radial-gradient(4px 4px at 150px 70px, white 99%, transparent),
+    radial-gradient(2px 2px at 220px 180px, white 99%, transparent),
+    radial-gradient(3px 3px at 300px 40px, white 99%, transparent),
+    radial-gradient(2px 2px at 380px 140px, white 99%, transparent);
+  background-size: 400px 250px;
+  animation: christmasSnow 8s linear infinite;
+}
+
+.house-scene::after {
+  opacity: .55;
+  background-size: 300px 200px;
+  animation-duration: 13s;
+  animation-delay: -5s;
+}
+
+@keyframes christmasSnow {
+  from { transform: translateY(0); }
+  to { transform: translateY(100%); }
+}
+
+/* SLIDE 3: DOORWAY */
+
+.doorway-scene {
+  display: none;
+  opacity: 0;
+  visibility: hidden;
+  background: radial-gradient(circle, #f9d88a, #301a20 65%, #080e20);
+  animation: none;
+}
+
+@keyframes doorwayScene {
+  0% { opacity: 0; visibility: visible; }
+  10% { opacity: 1; visibility: visible; }
+  100% { opacity: 1; visibility: visible; }
+}
+
+.doorway-house {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: min(400px, 75vw);
+  height: 75vh;
+  max-height: 600px;
+  transform: translate(-50%, -50%) scale(.8);
+}
+
+.doorway-frame {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, #6d3c30, #b67c4c, #6d3c30);
+  border: 18px solid #e3c49a;
+  box-shadow: 0 0 50px rgba(255,197,98,.3);
+  perspective: 1000px;
+}
+
+.doorway-light {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 100%;
+  height: 100%;
+  background: radial-gradient(ellipse, #fff2bb, #f2a94c 45%, transparent 75%);
+  opacity: 0;
+  z-index: 1;
+  pointer-events: none;
+}
+
+.doorway-door {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  transform-origin: left center;
+  background: linear-gradient(90deg, #54221e, #8e4632);
+  border: 10px solid #d6ad78;
+  box-shadow: inset 0 0 20px rgba(0,0,0,.4);
+}
+
+.doorway-wreath { position: absolute; top: 35%; left: 40%; font-size: 65px; }
+
+.doorway-knob {
+  right: 25px;
+  top: 50%;
+  width: 14px;
+  height: 14px;
+}
+
+@keyframes cameraApproach {
+  from { transform: translate(-50%, -50%) scale(.8); }
+  to { transform: translate(-50%, -50%) scale(1.12); }
+}
+
+@keyframes openDoor {
+  from { transform: rotateY(0); }
+  to { transform: rotateY(-110deg); }
+}
+
+@keyframes doorLight {
+  to { opacity: 1; }
+}
+
+@keyframes twinkle { from { opacity: .5; } to { opacity: 1; } }
+@keyframes windowGlow {
+  from { box-shadow: 0 0 20px 7px rgba(255,192,75,.3); }
+  to { box-shadow: 0 0 40px 15px rgba(255,192,75,.65); }
+}
+@keyframes messageGlow { from { opacity: .7; } to { opacity: 1; } }
+
+.intro-stars, .intro-moon, .santa-message, .santa-flight,
+.intro-snow, .doorway-snow {
+  /* Existing slide elements retain their original styling. */
+}
+
+.skip-intro {
+  position: absolute;
+  z-index: 100;
+  right: 22px;
+  bottom: 22px;
+  padding: 10px 17px;
+  border: 1px solid rgba(255,255,255,.6);
+  border-radius: 25px;
+  background: rgba(0,0,0,.35);
+  color: white;
+  font: inherit;
+  cursor: pointer;
+}
+
+.skip-intro:hover { background: rgba(255,255,255,.2); }
+
+.christmas-intro.intro-finished {
+  animation: removeIntro 1.5s ease forwards;
+}
+
+@keyframes removeIntro {
+  to { opacity: 0; visibility: hidden; pointer-events: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .christmas-intro *,
+  .main-website {
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+  }
+}
+/* Keep intro scenes mutually exclusive */
+.santa-scene,
+.house-scene,
+.doorway-scene {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+/* Slide 1 is initially visible */
+.santa-scene {
+  display: block;
+}
+
+/* Slides 2 and 3 remain hidden initially */
+.house-scene,
+.doorway-scene {
+  display: none;
+}
