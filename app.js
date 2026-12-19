@@ -1,4 +1,3 @@
-
 // =========================================
 // CHRISTMAS INTRO ANIMATION CONTROLLER
 // =========================================
@@ -171,8 +170,51 @@ let gameStatus = "not-created";
 let stopParticipantsListener = null;
 let stopGameListener = null;
 let stopAssignmentListener = null;
+let stopWhiteElephantAssignmentListener = null;
 
 let participantCache = [];
+
+
+// =========================================
+// WHITE ELEPHANT ELEMENTS
+// =========================================
+
+const adminSecretSantaViewBtn =
+  document.getElementById("adminSecretSantaViewBtn");
+
+const adminWhiteElephantViewBtn =
+  document.getElementById("adminWhiteElephantViewBtn");
+
+const adminSecretSantaView =
+  document.getElementById("adminSecretSantaView");
+
+const adminWhiteElephantView =
+  document.getElementById("adminWhiteElephantView");
+
+const adminSecretSantaParticipants =
+  document.getElementById("adminSecretSantaParticipants");
+
+const whiteElephantStatus =
+  document.getElementById("whiteElephantStatus");
+
+const whiteElephantOrderList =
+  document.getElementById("whiteElephantOrderList");
+
+const generateWhiteElephantOrderBtn =
+  document.getElementById("generateWhiteElephantOrderBtn");
+
+const resetWhiteElephantBtn =
+  document.getElementById("resetWhiteElephantBtn");
+
+const whiteElephantResultCard =
+  document.getElementById("whiteElephantResultCard");
+
+const whiteElephantOwnName =
+  document.getElementById("whiteElephantOwnName");
+
+const whiteElephantOwnNumber =
+  document.getElementById("whiteElephantOwnNumber");
+
 
 
 // =========================================
@@ -224,6 +266,23 @@ function assignmentsRef() {
 
 
 // =========================================
+// WHITE ELEPHANT FIRESTORE REFERENCES
+// =========================================
+
+function whiteElephantRoomRef() {
+  return db.collection("games")
+    .doc(ROOM_ID)
+    .collection("whiteElephant")
+    .doc("room");
+}
+
+function whiteElephantAssignmentsRef() {
+  return whiteElephantRoomRef()
+    .collection("assignments");
+}
+
+
+// =========================================
 // RENDER PARTICIPANT LIST
 // =========================================
 
@@ -237,7 +296,7 @@ function renderParticipants(snapshot) {
 
   participantCount.textContent = participantCache.length;
   participantList.innerHTML = "";
-
+  
   if (!participantCache.length) {
     const li = document.createElement("li");
     li.className = "empty-state";
@@ -387,6 +446,61 @@ function watchMyAssignment() {
 }
 
 
+ // =========================================
+ // LISTEN FOR MY WHITE ELEPHANT NUMBER
+ // =========================================
+
+function watchMyWhiteElephantAssignment() {
+  if (stopWhiteElephantAssignmentListener) {
+    stopWhiteElephantAssignmentListener();
+    stopWhiteElephantAssignmentListener = null;
+  }
+
+  whiteElephantResultCard.classList.add("hidden");
+
+  if (!currentUser) return;
+
+  stopWhiteElephantAssignmentListener =
+    whiteElephantAssignmentsRef()
+      .doc(currentUser.uid)
+      .onSnapshot(async doc => {
+
+        if (!doc.exists) {
+          whiteElephantResultCard.classList.add("hidden");
+          return;
+        }
+
+        try {
+          const participantDoc = await participantsRef()
+            .doc(currentUser.uid)
+            .get();
+
+          if (participantDoc.exists) {
+            whiteElephantOwnName.textContent =
+              `Hey ${participantDoc.data().name}!`;
+          }
+
+          whiteElephantOwnNumber.textContent =
+            doc.data().orderNumber;
+
+          whiteElephantResultCard.classList.remove("hidden");
+
+        } catch (error) {
+          console.error(
+            "Could not load White Elephant participant name:",
+            error
+          );
+        }
+
+      }, error => {
+        console.error(
+          "White Elephant assignment read error:",
+          error
+        );
+      });
+}
+
+
 // =========================================
 // PARTICIPANT REGISTRATION
 // =========================================
@@ -482,7 +596,6 @@ adminLoginForm.addEventListener("submit", async event => {
   try {
     await auth.signInWithEmailAndPassword(email, password);
     adminLoginForm.reset();
-
   } catch (error) {
     showStatus(
       `Admin sign-in failed: ${error.message}`,
@@ -629,7 +742,7 @@ resetButton.addEventListener("click", async () => {
   if (!isAdmin) return;
 
   const confirmed = window.confirm(
-    "This will delete ALL current participant names and Secret Santa assignments. Registration will reopen, and everyone must join again using their new names. Continue?"
+    "This will reset BOTH Secret Santa and White Elephant. ALL participant names, Secret Santa assignments, and White Elephant numbers will be deleted. Registration will reopen, and everyone must join again. Continue?"
   );
 
   if (!confirmed) return;
@@ -637,14 +750,20 @@ resetButton.addEventListener("click", async () => {
   setBusy(resetButton, true, "Resetting…");
 
   try {
-    const [participants, assignments] = await Promise.all([
+    const [
+      participants,
+      assignments,
+      whiteElephantAssignments
+    ] = await Promise.all([
       participantsRef().get(),
-      assignmentsRef().get()
+      assignmentsRef().get(),
+      whiteElephantAssignmentsRef().get()
     ]);
 
     const documents = [
       ...participants.docs,
-      ...assignments.docs
+      ...assignments.docs,
+      ...whiteElephantAssignments.docs
     ];
 
     for (let i = 0; i < documents.length; i += 450) {
@@ -657,17 +776,28 @@ resetButton.addEventListener("click", async () => {
       await batch.commit();
     }
 
-    await roomRef().update({
-      status: "waiting",
-      participantCount: 0,
-      resetAt: firebase.firestore.FieldValue.serverTimestamp()
-    });
+    const resetTimestamp =
+      firebase.firestore.FieldValue.serverTimestamp();
+
+    await Promise.all([
+      roomRef().update({
+        status: "waiting",
+        participantCount: 0,
+        resetAt: resetTimestamp
+      }),
+      whiteElephantRoomRef().set({
+        status: "waiting",
+        participantCount: 0,
+        resetAt: resetTimestamp
+      })
+    ]);
 
     resultCard.classList.add("hidden");
+    whiteElephantResultCard.classList.add("hidden");
     nameInput.value = "";
 
     showStatus(
-      "🔄 Game reset successfully! Everyone can now join again with new names.",
+      "🔄 Both games have been reset. Everyone can now register again.",
       "success"
     );
 
@@ -724,7 +854,264 @@ function makeDerangement(people) {
   );
 }
 
+ // =========================================
+ // WHITE ELEPHANT RANDOM ORDER GENERATOR
+ // =========================================
 
+function makeRandomOrder(people) {
+  const shuffled = [...people];
+
+  // Fisher-Yates random shuffle
+  for (let i = shuffled.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+
+    [shuffled[i], shuffled[j]] =
+      [shuffled[j], shuffled[i]];
+  }
+
+  return shuffled;
+}
+
+generateWhiteElephantOrderBtn.addEventListener(
+  "click",
+  async () => {
+    if (!isAdmin) return;
+
+    const confirmed = window.confirm(
+      "Generate a random White Elephant order for all registered participants?"
+    );
+
+    if (!confirmed) return;
+
+    setBusy(
+      generateWhiteElephantOrderBtn,
+      true,
+      "Generating..."
+    );
+
+    try {
+      // Get the latest participant list
+      const fresh = await participantsRef().get();
+
+      const people = fresh.docs.map(doc => ({
+        id: doc.id,
+        ...doc.data()
+      }));
+
+      if (people.length === 0) {
+        throw new Error("No participants have registered yet.");
+      }
+
+      if (people.length > 450) {
+        throw new Error("Maximum supported participants: 450.");
+      }
+
+      // Check whether an order already exists
+      const existingOrder =
+        await whiteElephantAssignmentsRef().get();
+
+      if (!existingOrder.empty) {
+        throw new Error(
+          "A White Elephant order already exists. Reset it before generating a new order."
+        );
+      }
+
+      // Randomize participants
+      const shuffledPeople = makeRandomOrder(people);
+
+      const batch = db.batch();
+
+      // Save one unique number for each participant
+      shuffledPeople.forEach((person, index) => {
+        batch.set(
+          whiteElephantAssignmentsRef().doc(person.id),
+          {
+            orderNumber: index + 1,
+            assignedAt:
+              firebase.firestore.FieldValue.serverTimestamp()
+          }
+        );
+      });
+
+      // Mark White Elephant as started
+      batch.set(whiteElephantRoomRef(), {
+        status: "shuffled",
+        participantCount: people.length,
+        shuffledAt:
+          firebase.firestore.FieldValue.serverTimestamp()
+      });
+
+      await batch.commit();
+      await loadWhiteElephantAdminOrder();
+
+      whiteElephantStatus.textContent =
+        "🎉 White Elephant order generated successfully!";
+
+      showStatus(
+        "White Elephant random order generated successfully!",
+        "success"
+      );
+
+    } catch (error) {
+      console.error("White Elephant generation failed:", error);
+
+      whiteElephantStatus.textContent = error.message;
+
+      showStatus(
+        `White Elephant error: ${error.message}`,
+        "error"
+      );
+
+    } finally {
+      setBusy(
+        generateWhiteElephantOrderBtn,
+        false,
+        "Generate Random Order"
+      );
+
+      try {
+        const savedOrder = await whiteElephantAssignmentsRef().get();
+        generateWhiteElephantOrderBtn.disabled = !savedOrder.empty;
+      } catch (error) {
+        console.error("Could not check saved order:", error);
+      }
+    }
+  }
+);
+
+
+ // =========================================
+ // ADMIN GAME SELECTION
+ // =========================================
+
+adminSecretSantaViewBtn.addEventListener("click", () => {
+  adminSecretSantaView.classList.remove("hidden");
+  adminWhiteElephantView.classList.add("hidden");
+
+  adminSecretSantaParticipants.innerHTML = "";
+
+  participantCache.forEach(person => {
+    const li = document.createElement("li");
+    li.textContent = `🎄 ${person.name}`;
+    adminSecretSantaParticipants.appendChild(li);
+  });
+});
+
+adminWhiteElephantViewBtn.addEventListener("click", async () => {
+  adminSecretSantaView.classList.add("hidden");
+  adminWhiteElephantView.classList.remove("hidden");
+
+  await loadWhiteElephantAdminOrder();
+});
+
+
+// =========================================
+// DISPLAY WHITE ELEPHANT ORDER TO ADMIN
+// =========================================
+
+async function loadWhiteElephantAdminOrder() {
+  if (!isAdmin) return;
+
+  try {
+    const assignments =
+      await whiteElephantAssignmentsRef().get();
+
+    whiteElephantOrderList.innerHTML = "";
+
+    if (assignments.empty) {
+      whiteElephantStatus.textContent =
+        "No order generated yet. Click Generate Random Order.";
+
+      generateWhiteElephantOrderBtn.disabled = false;
+      return;
+    }
+
+    const orderedAssignments = assignments.docs
+      .map(doc => ({
+        id: doc.id,
+        ...doc.data()
+      }))
+      .sort((a, b) => a.orderNumber - b.orderNumber);
+
+    for (const assignment of orderedAssignments) {
+      const participantDoc = await participantsRef()
+        .doc(assignment.id)
+        .get();
+
+      const participantName = participantDoc.exists
+        ? participantDoc.data().name
+        : "Unknown participant";
+
+      const li = document.createElement("li");
+      li.textContent =
+        `Order ${assignment.orderNumber} — ${participantName}`;
+
+      whiteElephantOrderList.appendChild(li);
+    }
+
+    whiteElephantStatus.textContent =
+      `🎉 Random order generated for ${orderedAssignments.length} participants.`;
+
+    generateWhiteElephantOrderBtn.disabled = true;
+
+  } catch (error) {
+    console.error("Could not load White Elephant order:", error);
+
+    whiteElephantStatus.textContent =
+      "Could not load the order. Please try again.";
+  }
+}
+
+resetWhiteElephantBtn.addEventListener("click", async () => {
+  if (!isAdmin) return;
+
+  const confirmed = window.confirm(
+    "Are you sure you want to reset the White Elephant order? All assigned numbers will be deleted, but registered participants will remain."
+  );
+
+  if (!confirmed) return;
+
+  setBusy(resetWhiteElephantBtn, true, "Resetting...");
+
+  try {
+    const assignments = await whiteElephantAssignmentsRef().get();
+    const batch = db.batch();
+
+    assignments.docs.forEach(doc => {
+      batch.delete(doc.ref);
+    });
+
+    batch.set(whiteElephantRoomRef(), {
+      status: "waiting",
+      participantCount: 0,
+      resetAt: firebase.firestore.FieldValue.serverTimestamp()
+    });
+
+    await batch.commit();
+
+    whiteElephantOrderList.innerHTML = "";
+    whiteElephantStatus.textContent =
+      "White Elephant order has been reset. You can generate a new order.";
+
+    generateWhiteElephantOrderBtn.disabled = false;
+
+    showStatus(
+      "White Elephant order reset successfully!",
+      "success"
+    );
+
+  } catch (error) {
+    console.error("White Elephant reset failed:", error);
+
+    showStatus(
+      `White Elephant reset error: ${error.message}`,
+      "error"
+    );
+
+  } finally {
+    setBusy(resetWhiteElephantBtn, false, "Reset White Elephant");
+  }
+});
 // =========================================
 // ADMIN LOGOUT
 // =========================================
@@ -776,6 +1163,7 @@ function onUserChanged(user) {
   }
 
   watchMyAssignment();
+  watchMyWhiteElephantAssignment();
   updateAdminButtons();
 }
 
