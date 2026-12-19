@@ -1,0 +1,263 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#8f0710" />
+  <title>Secret Santa 2026</title>
+  <link rel="stylesheet" href="style.css" />
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+</head>
+
+<body>
+
+  <!-- CHRISTMAS INTRO ANIMATION -->
+  <div id="christmasIntro" class="christmas-intro">
+
+    <!-- Scene 1: Your own Santa flying video -->
+    <section class="intro-scene santa-scene">
+      <video id="santaVideo" autoplay muted playsinline preload="auto">
+        <source src="santa.mp4" type="video/mp4" />
+        Your browser does not support video playback.
+      </video>
+    </section>
+
+    <!-- Scene 2: Christmas house -->
+    <section class="intro-scene house-scene">
+      <div class="house-sky">
+        <div class="house-moon">🌙</div>
+        <div class="house-stars">✦　　　❄　　　 ✧　　　✦</div>
+      </div>
+
+      <div class="house-landscape">
+        <div class="intro-tree tree-left">🎄</div>
+        <div class="intro-tree tree-right">🎄</div>
+
+        <div class="christmas-house">
+          <div class="house-roof"></div>
+          <div class="house-body">
+            <div class="house-window window-left">
+              <span>✨</span>
+            </div>
+            <div class="house-window window-right">
+              <span>✨</span>
+            </div>
+
+            <div class="house-door">
+              <span class="door-wreath">🎄</span>
+              <span class="door-knob"></span>
+            </div>
+          </div>
+          <div class="house-decoration">🎄　✨　🎄</div>
+        </div>
+
+        <div class="house-snow-ground"></div>
+      </div>
+
+      <div class="house-caption">Welcome to our Christmas wonderland</div>
+    </section>
+
+    <!-- Scene 3: Camera approaches and door opens -->
+    <section class="intro-scene doorway-scene">
+      <div class="doorway-snow"></div>
+      <div class="doorway-house">
+        <div class="doorway-frame">
+          <div class="doorway-door">
+            <span class="doorway-wreath">🎄</span>
+            <span class="doorway-knob"></span>
+          </div>
+          <div class="doorway-light"></div>
+        </div>
+      </div>
+      <div class="doorway-caption">Come on in...</div>
+    </section>
+
+    <!-- Skip animation button -->
+    <button id="skipIntro" class="skip-intro" type="button">
+      Skip intro →
+    </button>
+  </div>
+
+  <!-- EXISTING SECRET SANTA WEBSITE -->
+  <div id="mainWebsite" class="main-website">
+
+    <div class="snow" aria-hidden="true">❄　　✦　　 ❄　　　 ✧　　 ❄　　✦　　❄</div>
+
+    <header class="topbar">
+      <a class="brand" href="#"><span>🎁</span> Secret Santa</a>
+      <span class="christmas-pill">🎄 Merry Christmas!</span>
+    </header>
+
+    <main class="hero">
+      <section class="hero-copy">
+        <div class="eyebrow">✨ THE MOST WONDERFUL GIFT EXCHANGE ✨</div>
+        <h1>Secret <span>Santa</span></h1>
+        <p class="tagline">Gift · Share · Spread Joy</p>
+        <p class="intro">
+          Join the Secret Santa game, get a random gift recipient,<br class="desktop-only" />
+          and make someone's Christmas brighter!
+        </p>
+        <div class="slogan">🎁 A little mystery. A lot of holiday cheer!</div>
+      </section>
+
+      <section class="panel">
+        <div class="panel-heading">
+          <div>
+            <h2>🎄 Join the gift exchange</h2>
+            <p class="muted">Enter your name to join this year's celebration.</p>
+          </div>
+          <span class="tree-icon">🎅</span>
+        </div>
+
+        <div id="statusBanner" class="notice" role="status">
+          Connecting to the Secret Santa room…
+        </div>
+
+        <form id="joinForm" class="join-form">
+          <label for="participantName">Your name</label>
+          <div class="input-row">
+            <input
+              id="participantName"
+              type="text"
+              maxlength="40"
+              placeholder="Enter your full name"
+              autocomplete="name"
+              required
+            />
+            <button id="joinButton" class="btn btn-green" type="submit">
+              Join 🎁
+            </button>
+          </div>
+        </form>
+
+        <div class="list-header">
+          <h3>Who's joining? <span id="participantCount" class="count">0</span></h3>
+          <span class="muted small">Names are visible to everyone</span>
+        </div>
+
+        <ul id="participantList" class="participant-list">
+          <li class="empty-state">No names yet. Be the first to join!</li>
+        </ul>
+
+        <section id="resultCard" class="result-card hidden" aria-live="polite">
+          <div class="result-gift">🎁</div>
+          <h2 id="ownName">Hey Participant!</h2>
+          <p class="result-kicker">YOUR SECRET SANTA RECIPIENT IS</p>
+          <h2 id="recipientName">Someone special</h2>
+          <p>Keep it a secret and make their Christmas magical! 🤫</p>
+        </section>
+
+
+        <section id="whiteElephantResultCard" class="result-card hidden" aria-live="polite">
+          <div class="result-gift">🎁</div>
+          <h2 id="whiteElephantOwnName">Hey Participant!</h2>
+          <p class="result-kicker">YOUR WHITE ELEPHANT ORDER IS</p>
+          <h1 id="whiteElephantOwnNumber">-</h1>
+          <p>Remember your number! It's your turn in the gift exchange. 🎉</p>
+        </section>
+
+
+        <details class="admin-details">
+          <summary>🔐 Admin panel</summary>
+          <div class="admin-content">
+            <p class="muted small">Only the organizer should sign in here.</p>
+
+            <form id="adminLoginForm">
+              <label for="adminEmail">Admin email</label>
+              <input
+                id="adminEmail"
+                type="email"
+                placeholder="you@example.com"
+                autocomplete="username"
+                required
+              />
+
+              <label for="adminPassword">Password</label>
+              <input
+                id="adminPassword"
+                type="password"
+                placeholder="Admin password"
+                autocomplete="current-password"
+                required
+              />
+
+              <button class="btn btn-outline" type="submit">Admin sign in</button>
+            </form>
+
+            <div id="adminControls" class="hidden">
+              <p id="adminSignedIn" class="admin-signed-in"></p>
+
+
+            <div class="game-selector">
+              <h3>Choose Exchange Game</h3>
+
+              <button type="button" id="adminSecretSantaViewBtn">
+                🎅 Secret Santa
+              </button>
+
+              <button type="button" id="adminWhiteElephantViewBtn">
+                🎁 White Elephant
+              </button>
+            </div>
+
+            <section id="adminSecretSantaView" class="hidden">
+              <h3>Secret Santa Participants</h3>
+              <ul id="adminSecretSantaParticipants"></ul>
+            </section>
+
+            <section id="adminWhiteElephantView" class="hidden">
+              <h3>White Elephant Random Order</h3>
+              <p id="whiteElephantStatus">
+                Generate the random order to get started.
+              </p>
+              <ol id="whiteElephantOrderList"></ol>
+              <button type="button" id="generateWhiteElephantOrderBtn">
+                Generate Random Order
+              </button>
+              <button type="button" id="resetWhiteElephantBtn">
+                Reset White Elephant
+              </button>
+            </section>
+
+
+              <div class="admin-actions">
+                <button id="initializeButton" class="btn btn-outline" type="button">
+                  Initialize room
+                </button>
+                <button id="shuffleButton" class="btn btn-green" type="button">
+                  🎲 Start Secret Santa
+                </button>
+                <button id="logoutButton" class="btn btn-quiet" type="button">
+                  Sign out
+                </button>
+                <button id="resetButton" class="btn btn-outline" type="button">
+                  🔄 Reset Game
+                </button>
+              </div>
+
+              <p class="muted tiny">
+                Initialize the room once before participants join.
+                Shuffle is permanent and can only happen once.
+              </p>
+            </div>
+          </div>
+        </details>
+
+        <p class="room-note">
+          Room: <strong>Christmas 2026</strong> · Share this page link with your group.
+        </p>
+      </section>
+    </main>
+
+    <footer>
+      Made with ❤️ and a little Christmas magic · Secret Santa 2026
+    </footer>
+
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
