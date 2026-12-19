@@ -150,6 +150,16 @@
           <p>Keep it a secret and make their Christmas magical! 🤫</p>
         </section>
 
+
+        <section id="whiteElephantResultCard" class="result-card hidden" aria-live="polite">
+          <div class="result-gift">🎁</div>
+          <h2 id="whiteElephantOwnName">Hey Participant!</h2>
+          <p class="result-kicker">YOUR WHITE ELEPHANT ORDER IS</p>
+          <h1 id="whiteElephantOwnNumber">-</h1>
+          <p>Remember your number! It's your turn in the gift exchange. 🎉</p>
+        </section>
+
+
         <details class="admin-details">
           <summary>🔐 Admin panel</summary>
           <div class="admin-content">
@@ -179,6 +189,39 @@
 
             <div id="adminControls" class="hidden">
               <p id="adminSignedIn" class="admin-signed-in"></p>
+
+
+            <div class="game-selector">
+              <h3>Choose Exchange Game</h3>
+
+              <button type="button" id="adminSecretSantaViewBtn">
+                🎅 Secret Santa
+              </button>
+
+              <button type="button" id="adminWhiteElephantViewBtn">
+                🎁 White Elephant
+              </button>
+            </div>
+
+            <section id="adminSecretSantaView" class="hidden">
+              <h3>Secret Santa Participants</h3>
+              <ul id="adminSecretSantaParticipants"></ul>
+            </section>
+
+            <section id="adminWhiteElephantView" class="hidden">
+              <h3>White Elephant Random Order</h3>
+              <p id="whiteElephantStatus">
+                Generate the random order to get started.
+              </p>
+              <ol id="whiteElephantOrderList"></ol>
+              <button type="button" id="generateWhiteElephantOrderBtn">
+                Generate Random Order
+              </button>
+              <button type="button" id="resetWhiteElephantBtn">
+                Reset White Elephant
+              </button>
+            </section>
+
 
               <div class="admin-actions">
                 <button id="initializeButton" class="btn btn-outline" type="button">
